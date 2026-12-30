@@ -10,6 +10,7 @@
 <meta name="format-detection" content="telephone=no">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <script>
 /* 防被别的站嵌进 iframe 做钓鱼：一旦发现自己被套框，跳出到真实地址 */
@@ -1686,29 +1687,40 @@ function saveLocal(){
   }catch(e){}
 }
 function loadLocal(){
-  try{
-    var raw = localStorage.getItem(LS_KEY);
-    if(!raw) return false;
-    var d = JSON.parse(raw);
-    state.stars = d.stars || {};
-    state.wrong = d.wrong || {};
-    state.ink = d.ink || 0;
-    state.tot = d.tot || 0;
-    state.cor = d.cor || 0;
-    state.sound = d.sound !== false;
-    state.fast = d.fast !== false;
-    state.fastSeen = !!d.fastSeen;
-    state.tutSeen = !!d.tutSeen;
-    state.storyAuto = (d.storyAuto === undefined) ? true : !!d.storyAuto;
-    state.lang = d.lang || 'zh-HK';
-    state.rec = d.rec || { bestN:0, bestCombo:0 };
-    state.ach = d.ach || {};
-    state.earned = d.earned || 0;
-    state.maxCombo = d.maxCombo || 0;
-    state.hadWrong = !!d.hadWrong;
-    state.savedAt = d.savedAt || 0;
-    return true;
-  }catch(e){ return false; }
+  var raw = null;
+  try{ raw = localStorage.getItem(LS_KEY); }catch(e){ return false; }
+  if(!raw) return false;
+  var d = null;
+  try{ d = JSON.parse(raw); }catch(e){ d = null; }
+  if(!d || typeof d !== 'object' || Object.prototype.toString.call(d) === '[object Array]'){
+    /* 壞檔不覆蓋、不丟：留一份原始備份，下次存檔才寫新的 */
+    try{ localStorage.setItem(LS_KEY + '.bak', raw); }catch(e){}
+    return false;
+  }
+  var asObj = function(v){ return (v && typeof v === 'object' && Object.prototype.toString.call(v) !== '[object Array]') ? v : {}; };
+  var asNum = function(v, max){ v = +v; if(!isFinite(v) || v < 0) return 0; return max ? Math.min(v, max) : v; };
+  state.stars = asObj(d.stars);
+  Object.keys(state.stars).forEach(function(k){
+    var v = Math.round(asNum(state.stars[k], 3));
+    if(v > 0) state.stars[k] = v; else delete state.stars[k];
+  });
+  state.wrong = asObj(d.wrong);
+  state.ink = asNum(d.ink, 16777215);
+  state.tot = asNum(d.tot, 65535);
+  state.cor = asNum(d.cor, 65535);
+  state.sound = d.sound !== false;
+  state.fast = d.fast !== false;
+  state.fastSeen = !!d.fastSeen;
+  state.tutSeen = !!d.tutSeen;
+  state.storyAuto = (d.storyAuto === undefined) ? true : !!d.storyAuto;
+  state.lang = d.lang || 'zh-HK';
+  state.rec = Object.assign({ bestN:0, bestCombo:0, sprintBest:0 }, asObj(d.rec));
+  state.ach = asObj(d.ach);
+  state.earned = asNum(d.earned, 9999999);
+  state.maxCombo = asNum(d.maxCombo, 9999);
+  state.hadWrong = !!d.hadWrong;
+  state.savedAt = asNum(d.savedAt, 1e13);
+  return true;
 }
 function hasSave(){
   try{ return !!localStorage.getItem(LS_KEY); }catch(e){ return false; }
