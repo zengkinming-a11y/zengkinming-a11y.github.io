@@ -1,0 +1,31 @@
+name: Publish app to user site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch app
+        env:
+          APP_URL: https://aka.doubaocdn.com/s/ApjYhvZpGH
+        run: |
+          set -e
+          curl -fsSL --retry 2 --max-time 60 "$APP_URL" -o index.html
+          test "$(wc -c < index.html)" -gt 100000
+      - name: Commit if changed
+        run: |
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: publish latest app"
+            git push origin HEAD:main || true
+          fi
