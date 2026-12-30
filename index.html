@@ -8,6 +8,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="史鑑六卷">
 <meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<script>
+/* 防被别的站嵌进 iframe 做钓鱼：一旦发现自己被套框，跳出到真实地址 */
+try{ if(window.top !== window.self){ window.top.location = window.self.location; } }catch(e){}
+</script>
 <title>史鑑六卷 · 中二中國歷史溫習</title>
 <style>
 :root{
