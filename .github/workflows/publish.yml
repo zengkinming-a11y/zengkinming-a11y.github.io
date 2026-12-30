@@ -13,13 +13,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch app
+      - name: Fetch and verify app
         env:
-          APP_URL: https://aka.doubaocdn.com/s/PwXVGfbK2a
+          APP_URL: https://aka.doubaocdn.com/s/l7bmTE5Al7
+          EXPECT_SHA: 2611f6fd3f13dd6af871ce01adb257f608be59a42c67b53a10c0250ce73edd47
         run: |
           set -e
           curl -fsSL --retry 2 --max-time 60 "$APP_URL" -o index.html
           test "$(wc -c < index.html)" -gt 100000
+          printf '%s  index.html\n' "$EXPECT_SHA" | sha256sum -c -
       - name: Commit if changed
         run: |
           git add index.html
